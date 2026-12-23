@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wind of Soltia HD — 5 Class Action-RPG (Zero-Lag HTML5)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Compact Floating Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" id="hdrClassIcon">🛡️</div>
+      <div>
+        <div class="brand-title">Wind of Soltia <span class="badge-hd">HD</span></div>
+        <div class="brand-sub" id="hdrClassSub">Tanker • Paladin (Perisai + Pedang)</div>
+      </div>
+    </div>
+
+    <div class="topbar-stats">
+      <span class="pill-stat perf" id="hdrFpsBadge">60 FPS • 16.6ms</span>
+      <span class="pill-stat" id="hdrMapBadge">📍 Desa Rania</span>
+      <span class="pill-stat gold" id="hdrGoldBadge">🪙 120 G</span>
+      <span class="pill-stat" id="hdrLevelBadge">Lv. 1</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnQuickArena" class="btn btn-gold btn-sm" title="Masuk Arena Gelombang untuk uji 5 Class!">⚔️ Arena</button>
+      <button id="btnToggleParty" class="btn btn-secondary btn-sm" title="Party AI Pendamping [P]">🤝 ON</button>
+      <button id="btnOpenStatusModal" class="btn btn-secondary btn-sm" title="Status Karakter Panel [C]">🪪 Status</button>
+      <button id="btnOpenEquipModal" class="btn btn-secondary btn-sm" title="Equipment Panel [U]">🛡️ Equip</button>
+      <button id="btnOpenInventoryModal" class="btn btn-secondary btn-sm" title="Inventory Panel [I]">🎒 Tas</button>
+      <button id="btnOpenClassModal" class="btn btn-secondary btn-sm" title="Pilih 5 Class">🎭 Class</button>
+      <button id="btnToggleDrawer" class="btn btn-primary btn-sm" title="Panel RPG & Misi">📜 RPG</button>
+      <button id="btnSaveGame" class="icon-btn" title="Simpan Progres">💾</button>
+      <button id="btnSoundToggle" class="icon-btn" title="Suara ON/OFF">🔊</button>
+      <button id="btnWalletHeader" class="wallet-pill">
+        <span class="dot offline" id="walletDot"></span>
+        <span id="walletHeaderLabel">Simulasi</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Full-Viewport HD Workspace -->
+  <main class="viewport-shell" id="viewportShell">
+    <section class="canvas-stage" id="canvasStage">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Floating Top-Left Compact HP / MP / XP HUD -->
+      <div class="floating-hud">
+        <div class="hud-bars">
+          <div class="bar-row">
+            <span class="bar-label hp">HP</span>
+            <div class="bar-track"><div class="bar-fill hp" id="hudHpFill" style="width:100%"></div></div>
+            <span class="bar-val" id="hudHpText">240/240</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label mp">MP</span>
+            <div class="bar-track"><div class="bar-fill mp" id="hudMpFill" style="width:100%"></div></div>
+            <span class="bar-val" id="hudMpText">75/75</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label xp">XP</span>
+            <div class="bar-track"><div class="bar-fill xp" id="hudXpFill" style="width:0%"></div></div>
+            <span class="bar-val" id="hudXpText">0/100</span>
+          </div>
+        </div>
+        <div class="hud-chips">
+          <div class="stat-chip"><span>ATK</span><strong id="hudAtk">15</strong></div>
+          <div class="stat-chip"><span>DEF</span><strong id="hudDef">16</strong></div>
+          <div class="stat-chip hidden" id="hudShieldChip"><span>SHD</span><strong id="hudShieldVal">0</strong></div>
+        </div>
+      </div>
+
+      <!-- Floating Top-Right 2-View Mode Widget (beneath minimap) -->
+      <div class="view-widget" id="viewWidget" aria-label="Pilih Sudut Pandang Kamera">
+        <div class="view-seg">
+          <button class="view-btn active" id="btnView25D" title="[V] View Saat Ini (2.5D)">📐 2.5D</button>
+          <button class="view-btn" id="btnViewTop" title="[V] Top-Down View (Atas)">🦅 Top</button>
+        </div>
+        <div class="view-sub-row">
+          <button class="view-mini-btn active" id="btnAutoCaveView" title="Otomatis Top View saat di dalam Goa / Kuil">🔁 Auto Goa</button>
+        </div>
+      </div>
+
+      <!-- Subtle Controls Hint Pill -->
+      <div class="controls-float">
+        <code>WASD</code> Gerak • <code>Klik/Spasi</code> Serang • <code>Shift</code> Dash • <code>1-4</code> Skill • <code>V</code> View • <code>C</code> Status • <code>U</code> Equip • <code>I</code> Inventory • <code>F1-F5</code> Class • <code>P</code> Party • <code>E</code> Interaksi
+      </div>
+    </section>
+
+    <!-- Collapsible Right RPG & Shido Drawer -->
+    <aside class="side-drawer hidden" id="sideDrawer">
+      <div class="drawer-head">
+        <nav class="side-tabs">
+          <button class="tab-btn active" data-tab="quest" title="Misi & Peta">📜 Misi</button>
+          <button class="tab-btn" data-tab="status" title="Status Karakter">🪪 Status</button>
+          <button class="tab-btn" data-tab="equip" title="Equipment Aktif">🛡️ Equip</button>
+          <button class="tab-btn" data-tab="bag" title="Inventory & Bahan">🎒 Tas</button>
+          <button class="tab-btn" data-tab="forge" title="Tempa & Synthesis">⚒️ Tempa</button>
+          <button class="tab-btn" data-tab="shido" title="Shido Network">⛓️ Shido</button>
+        </nav>
+        <button id="btnCloseDrawer" class="btn-mini" title="Tutup Panel">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- TAB 1: QUEST & MAP -->
+        <div class="tab-panel" id="tab-quest">
+          <div class="card">
+            <div class="card-header">
+              <h2>📜 Misi Cerita Soltia</h2>
+              <span class="tag tag-emerald" id="questStageBadge">Misi 1</span>
+            </div>
+            <div id="activeQuestBox" class="quest-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🗺️ Teleportasi Zona</h2>
+              <span class="tag tag-neutral">5 Zona</span>
+            </div>
+            <div class="zone-grid" id="zoneList">
+              <button class="zone-btn" data-zone="rania_village">🏡 Desa Rania</button>
+              <button class="zone-btn cave" data-zone="crystal_cave">🪨 Goa Kristal (Top)</button>
+              <button class="zone-btn arena" data-zone="wave_arena">⚔️ Arena Gelombang</button>
+              <button class="zone-btn" data-zone="wind_forest">🌲 Hutan Angin</button>
+              <button class="zone-btn" data-zone="soltia_ruins">🏛️ Kuil Soltia</button>
+              <button class="zone-btn boss" data-zone="guardian_sanctum">🌪️ Boss Zephyros</button>
+            </div>
+            <div class="scaling-panel" id="dungeonScalingBox" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>✨ Guardian Pendamping</h2>
+            </div>
+            <div id="guardianCards" class="guardian-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STATUS KARAKTER PANEL -->
+        <div class="tab-panel hidden" id="tab-status">
+          <div class="card status-showcase-card" id="rpgStatusShowcase"></div>
+        </div>
+
+        <!-- TAB 3: EQUIPMENT PANEL -->
+        <div class="tab-panel hidden" id="tab-equip">
+          <div class="card">
+            <div class="card-header">
+              <h2>🛡️ Equipment Aktif</h2>
+              <button id="btnDrawerOpenEquipHub" class="btn-mini">Perbesar ↗</button>
+            </div>
+            <div class="equip-slots" id="equippedSlotsBox"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: INVENTORY PANEL -->
+        <div class="tab-panel hidden" id="tab-bag">
+          <div class="card">
+            <div class="card-header">
+              <h2>💎 Bahan Tempa &amp; Konsumsi</h2>
+              <button id="btnDrawerOpenInvHub" class="btn-mini">Perbesar ↗</button>
+            </div>
+            <div class="materials-grid" id="materialsBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🎒 Inventory Gear (Lokal + NFT)</h2>
+              <span class="tag tag-gold" id="gearCountBadge">0</span>
+            </div>
+            <div id="gearListBox" class="gear-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: FORGE & MIX -->
+        <div class="tab-panel hidden" id="tab-forge">
+          <div class="card">
+            <div class="card-header">
+              <h2>⚒️ Penempaan (Refining)</h2>
+              <span class="tag tag-gold">+1 s/d +7</span>
+            </div>
+            <label class="field-label" for="refineTargetSelect">Pilih Gear</label>
+            <select id="refineTargetSelect" class="input-select"></select>
+            <div id="refinePreviewBox" class="refine-preview"></div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkUseGuardianSeal" />
+              <span>Gunakan <strong>Segel Penjaga</strong> (anti hancur)</span>
+            </label>
+            <button id="btnRefineGear" class="btn btn-gold" style="width:100%;">⚒️ Tempa Sekarang</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>⚗️ Item Mixing &amp; Synthesis</h2>
+            </div>
+            <div id="mixListBox" class="mix-list"></div>
+            <hr class="sep" />
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="synthType">Jenis NFT</label>
+                <select id="synthType" class="input-select">
+                  <option value="0">Senjata</option>
+                  <option value="1">Zirah</option>
+                  <option value="2">Relik</option>
+                  <option value="3">Guardian Relic</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="synthElement">Elemen</label>
+                <select id="synthElement" class="input-select">
+                  <option value="1">Angin</option>
+                  <option value="2">Api</option>
+                  <option value="3">Petir</option>
+                  <option value="4">Tanah</option>
+                </select>
+              </div>
+            </div>
+            <input id="synthName" class="input-text" style="margin-top:6px;" type="text" maxlength="36" value="Pusaka Badai Soltia" />
+            <button id="btnSynthesizeNft" class="btn btn-primary" style="margin-top:8px;width:100%;">🔮 Synthesis NFT</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: SHIDO WEB3 & MARKET -->
+        <div class="tab-panel hidden" id="tab-shido">
+          <div class="card">
+            <div class="card-header">
+              <h2>⛓️ Shido Network</h2>
+              <span class="tag tag-emerald" id="web3ModeBadge">Simulasi</span>
+            </div>
+            <div class="form-grid-2">
+              <select id="shidoExecMode" class="input-select">
+                <option value="sim">Simulasi Lokal</option>
+                <option value="onchain">On-Chain Shido</option>
+              </select>
+              <select id="shidoNetworkSelect" class="input-select">
+                <option value="testnet">Testnet (9007)</option>
+                <option value="mainnet">Mainnet (9008)</option>
+              </select>
+            </div>
+            <div class="inline-input-row" style="margin-top:6px;">
+              <input id="shidoContractAddr" class="input-text" type="text" placeholder="0x... SoltiaChronicles.sol" />
+              <button id="btnSaveContract" class="btn btn-secondary btn-sm">Simpan</button>
+            </div>
+            <div class="wallet-status-box" id="walletStatusBox">Status: Simulasi</div>
+            <div class="btn-row">
+              <button id="btnConnectShido" class="btn btn-primary btn-sm">🦊 Wallet</button>
+              <button id="btnSwitchShido" class="btn btn-secondary btn-sm">🔄 Shido</button>
+              <button id="btnClaimStarterNft" class="btn btn-gold btn-sm">🎁 Starter NFT</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🏆 Voucher Boss</h2>
+              <span class="tag tag-gold" id="pendingVoucherCount">0</span>
+            </div>
+            <div id="voucherListBox" class="voucher-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🏪 Marketplace</h2>
+              <button id="btnRefreshMarket" class="btn-mini">↻</button>
+            </div>
+            <div class="inline-input-row" style="margin-bottom:8px;">
+              <select id="listGearSelect" class="input-select"></select>
+              <input id="listGearPrice" class="input-text" type="number" step="0.01" min="0.01" value="0.25" style="max-width:78px;" />
+              <button id="btnListGearMarket" class="btn btn-gold btn-sm">Jual</button>
+            </div>
+            <div id="marketListBox" class="market-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>📜 Log Petualangan</h2></div>
+          <div id="adventureLog" class="adventure-log"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Compact Bottom Action Dock: 5-Class Switcher + Dynamic Class Skills + Potions -->
+  <footer class="bottom-dock">
+    <div class="class-switcher" id="classSwitcher" aria-label="Pilih Class Instan"></div>
+
+    <div class="skill-row" id="skillHotbar"></div>
+
+    <div class="dock-right">
+      <button id="btnUseHpPotion" class="btn btn-secondary btn-sm" title="[Q] Ramuan HP">🧪 <span id="cntHpPot">3</span></button>
+      <button id="btnUseMpPotion" class="btn btn-secondary btn-sm" title="[R] Ramuan MP">💧 <span id="cntMpPot">2</span></button>
+      <button id="btnUseElixir" class="btn btn-secondary btn-sm" title="Eliksir">✨ <span id="cntElixir">1</span></button>
+      <button id="btnTouchDash" class="btn btn-secondary btn-sm" title="[Shift / Klik Kanan]">💨 Dash</button>
+      <button id="btnTouchAttack" class="btn btn-primary btn-sm" title="[Spasi / Klik Kiri]">⚔️ Serang</button>
+    </div>
+  </footer>
+
+  <!-- Live High-Res 5-Class Selection Overlay -->
+  <div id="classSelectOverlay" class="class-overlay">
+    <div class="class-overlay-card">
+      <div class="overlay-head">
+        <div>
+          <h1>Wind of Soltia <span class="badge-hd">HD 60–144 FPS</span></h1>
+          <p class="muted">Pilih 1 dari 5 class (bisa diganti instan kapan saja lewat <code>F1–F5</code>):</p>
+        </div>
+        <button id="btnCloseClassOverlay" class="btn-mini">✕</button>
+      </div>
+
+      <div class="class-grid" id="classOverlayGrid"></div>
+
+      <div class="overlay-footer">
+        <button id="btnStartVillage" class="btn btn-secondary">🏡 Desa Rania</button>
+        <button id="btnStartCave" class="btn btn-primary">🪨 Goa Kristal (Top View)</button>
+        <button id="btnStartArena" class="btn btn-gold">⚔️ Langsung Tempur di Wave Arena!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spacious RPG Character Hub Modal: Status Karakter [C] | Equipment [U] | Inventory [I] -->
+  <div id="statusModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card rpg-hub-card">
+      <div class="modal-head hub-modal-head">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h3 id="statusModalTitle">🪪 Panel Karakter Soltia</h3>
+          <nav class="hub-tabs" role="tablist">
+            <button class="hub-tab active" data-hub-tab="status">🪪 Status Karakter</button>
+            <button class="hub-tab" data-hub-tab="equip">🛡️ Equipment</button>
+            <button class="hub-tab" data-hub-tab="inventory">🎒 Inventory</button>
+          </nav>
+        </div>
+        <button id="btnCloseStatusModal" class="btn-mini" title="Tutup [ESC]">✕</button>
+      </div>
+      <div id="statusModalBody" class="hub-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- NPC Dialogue Modal -->
+  <div id="npcModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="npcModalTitle">NPC</h3>
+        <button id="btnCloseNpcModal" class="btn-mini">✕</button>
+      </div>
+      <div id="npcModalBody" class="modal-body"></div>
+      <div id="npcModalActions" class="btn-row" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Ethers.js v6 (Non-blocking, optional) -->
+  <script type="module">
+    window.SoltiaLibs = { ethers: null, ready: false, error: null };
+    (async () => {
+      try {
+        const { ethers } = await import("https://cdn.jsdelivr.net/npm/ethers@6/+esm");
+        window.SoltiaLibs.ethers = ethers;
+        window.SoltiaLibs.ready = true;
+      } catch (err) {
+        window.SoltiaLibs.error = err.message;
+      }
+      window.dispatchEvent(new Event("soltia-libs-ready"));
+    })();
+  </script>
+
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/balanceConfig.js"></script>
+  <script defer src="js/world-data.js"></script>
+  <script defer src="js/hd-renderer.js"></script>
+  <script defer src="js/rpg-engine.js"></script>
+  <script defer src="js/shido-web3.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
